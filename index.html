@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Skincare Harianku 🌸</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        pinky: {
+                            50: '#fdf2f8',
+                            100: '#fce7f3',
+                            200: '#fbcfe8',
+                            300: '#f9a8d4',
+                            400: '#f472b6',
+                            500: '#ec4899',
+                            600: '#db2777',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Checkbox Style */
+        .checkbox-custom:checked + div {
+            background-color: #ec4899;
+            border-color: #ec4899;
+        }
+        .checkbox-custom:checked + div svg {
+            display: block;
+        }
+        .task-checked {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body class="bg-pinky-50 min-h-screen py-8 px-4 text-gray-800">
+
+    <div class="max-w-md mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-pinky-100">
+        
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-pinky-300 to-pinky-500 p-6 text-white text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiAydjIwTTE3IDVsLTUgNS01LTUiLz48L3N2Zz4=')]"></div>
+            <h1 class="text-3xl font-bold mb-2 relative z-10">✨ Skincare Routine ✨</h1>
+            <p class="text-pinky-50 text-sm relative z-10">Pilih jenis kulitmu dan ikuti jadwal hariannya!</p>
+        </div>
+
+        <!-- Skin Type Selector -->
+        <div class="p-6 bg-pinky-50/50 border-b border-pinky-100">
+            <label for="skin-type" class="block text-sm font-semibold text-pinky-600 mb-2">Pilih Jenis Kulit Kamu:</label>
+            <div class="relative">
+                <select id="skin-type" onchange="loadRoutine()" class="block w-full appearance-none bg-white border border-pinky-200 text-gray-700 py-3 px-4 pr-8 rounded-xl leading-tight focus:outline-none focus:bg-white focus:border-pinky-400 focus:ring-2 focus:ring-pinky-200 transition-all shadow-sm">
+                    <option value="normal">😊 Normal</option>
+                    <option value="kering">🌵 Kering (Dry)</option>
+                    <option value="berminyak">🛢️ Berminyak (Oily)</option>
+                    <option value="kombinasi">☯️ Kombinasi (Combination)</option>
+                    <option value="sensitif">🥺 Sensitif (Sensitive)</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-pinky-500">
+                    <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Routine Container -->
+        <div class="p-6 space-y-8" id="routine-container">
+            <!-- Pagi Section -->
+            <div>
+                <h2 class="text-xl font-bold text-pinky-500 mb-4 flex items-center gap-2">
+                    ☀️ Jadwal Pagi
+                </h2>
+                <div id="pagi-list" class="space-y-3">
+                    <!-- Items will be injected here -->
+                </div>
+            </div>
+
+            <!-- Malam Section -->
+            <div>
+                <h2 class="text-xl font-bold text-indigo-500 mb-4 flex items-center gap-2">
+                    🌙 Jadwal Malam
+                </h2>
+                <div id="malam-list" class="space-y-3">
+                    <!-- Items will be injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer / Reset Button -->
+        <div class="p-6 bg-gray-50 text-center border-t border-gray-100">
+            <button onclick="resetCheckboxes()" class="bg-pinky-100 text-pinky-600 hover:bg-pinky-200 font-semibold py-2 px-6 rounded-full transition-colors text-sm shadow-sm">
+                🔄 Reset Checklist Hari Ini
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Data Skincare untuk semua jenis kulit
+        const skincareData = {
+            normal: {
+                pagi: [
+                    { nama: "Facial Wash (Pembersih Wajah)", desc: "Sabun cuci muka gentle untuk membersihkan sisa kotoran semalaman tanpa membuat kulit terasa tertarik." },
+                    { nama: "Hydrating Toner", desc: "Mengembalikan pH kulit dan memberikan hidrasi awal agar produk selanjutnya lebih mudah menyerap." },
+                    { nama: "Serum Antioxidant (Opsional)", desc: "Serum Vitamin C atau Niacinamide untuk mencerahkan dan menangkal radikal bebas dari polusi." },
+                    { nama: "Moisturizer (Pelembap)", desc: "Pelembap bertekstur lotion untuk mengunci kelembapan kulit wajah." },
+                    { nama: "Sunscreen SPF 30+", desc: "Wajib! Melindungi kulit dari paparan sinar UV yang bisa menyebabkan penuaan dini." }
+                ],
+                malam: [
+                    { nama: "First Cleanser (Micellar Water/Balm)", desc: "Membersihkan sisa makeup, debu, dan sunscreen (Double Cleansing)." },
+                    { nama: "Facial Wash", desc: "Pembersih kedua untuk memastikan pori-pori benar-benar bersih." },
+                    { nama: "Toner", desc: "Menyegarkan dan menyeimbangkan pH kulit." },
+                    { nama: "Serum / Treatment", desc: "Serum anti-aging atau hidrasi sesuai kebutuhan kulit." },
+                    { nama: "Night Cream / Moisturizer", desc: "Krim malam yang lebih tebal untuk menutrisi kulit saat tidur." }
+                ]
+            },
+            kering: {
+                pagi: [
+                    { nama: "Gentle / Non-foaming Cleanser", desc: "Pembersih wajah tanpa busa banyak agar minyak alami kulit tidak hilang." },
+                    { nama: "Hydrating Toner", desc: "Toner kaya air (Hyaluronic Acid) untuk meredakan rasa kering/ketarik." },
+                    { nama: "Hydrating Serum", desc: "Serum yang fokus memberikan kelembapan ekstra." },
+                    { nama: "Rich Moisturizer", desc: "Pelembap bertekstur krim untuk menahan air di dalam kulit lebih lama." },
+                    { nama: "Sunscreen (Lotion/Cream)", desc: "Gunakan sunscreen yang juga memiliki sifat melembapkan." }
+                ],
+                malam: [
+                    { nama: "Cleansing Oil / Balm", desc: "Pembersih berbahan dasar minyak yang sangat baik untuk kulit kering (tidak bikin kesat)." },
+                    { nama: "Gentle Facial Wash", desc: "Pembersih wajah yang lembut dan menghidrasi." },
+                    { nama: "Hydrating Toner (Bisa di-layer)", desc: "Tepuk-tepuk toner beberapa kali (7 skin method) jika kulit sangat kering." },
+                    { nama: "Hydrating Serum", desc: "Serum Hyaluronic Acid atau Ceramide." },
+                    { nama: "Night Cream tebal / Face Oil", desc: "Krim malam super lembap atau tambahkan beberapa tetes face oil (squalane/rosehip)." }
+                ]
+            },
+            berminyak: {
+                pagi: [
+                    { nama: "Gel Cleanser", desc: "Pembersih wajah bertekstur gel yang efektif mengangkat minyak berlebih tanpa bikin kering." },
+                    { nama: "Balancing / BHA Toner", desc: "Toner untuk mengontrol produksi sebum dan merawat pori-pori." },
+                    { nama: "Niacinamide Serum", desc: "Sangat bagus untuk mengontrol minyak dan menyamarkan pori/bekas jerawat." },
+                    { nama: "Lightweight/Gel Moisturizer", desc: "Pelembap bertekstur gel cair yang mudah menyerap dan tidak menyumbat pori." },
+                    { nama: "Sunscreen Matte Finish", desc: "Sunscreen dengan hasil akhir matte agar wajah tidak terlihat kusam/kilang minyak." }
+                ],
+                malam: [
+                    { nama: "Micellar Water / Cleansing Oil", desc: "Pembersih tahap pertama untuk meluruhkan kotoran dan sebum yang terjebak di pori." },
+                    { nama: "Gel Cleanser", desc: "Cuci muka untuk memastikan kulit bersih sempurna." },
+                    { nama: "Exfoliating Toner (2-3x Seminggu)", desc: "Toner AHA/BHA untuk mengangkat sel kulit mati (gunakan selang-seling, jangan tiap malam)." },
+                    { nama: "Acne/Blemish Serum (Opsional)", desc: "Serum khusus jerawat atau Salicylic acid." },
+                    { nama: "Gel Moisturizer", desc: "Pelembap ringan untuk menjaga hidrasi tanpa rasa lengket di malam hari." }
+                ]
+            },
+            kombinasi: {
+                pagi: [
+                    { nama: "Gentle Cleanser", desc: "Pembersih lembut yang menyeimbangkan area kering (pipi) dan berminyak (T-zone)." },
+                    { nama: "Hydrating Toner", desc: "Memberikan kelembapan merata pada seluruh area wajah." },
+                    { nama: "Antioxidant Serum", desc: "Serum ringan (seperti Niacinamide atau Vitamin C) untuk mencerahkan." },
+                    { nama: "Lotion/Gel-Cream Moisturizer", desc: "Pelembap dengan tekstur pertengahan, cukup lembap untuk pipi tapi tak berat untuk T-zone." },
+                    { nama: "Sunscreen SPF 30+", desc: "Pelindung UV bertekstur ringan." }
+                ],
+                malam: [
+                    { nama: "Micellar Water / Balm", desc: "Double cleansing untuk membersihkan menyeluruh." },
+                    { nama: "Gentle Cleanser", desc: "Sabun cuci muka untuk membersihkan sisa pembersih pertama." },
+                    { nama: "Balancing Toner", desc: "Menyeimbangkan kondisi kulit kombinasi." },
+                    { nama: "Targeted Serum", desc: "Gunakan serum hidrasi di pipi, dan serum BHA/oil-control di area T-zone (jika rajin)." },
+                    { nama: "Gel-Cream Moisturizer", desc: "Pelembap ringan untuk mengunci nutrisi kulit malam hari." }
+                ]
+            },
+            sensitif: {
+                pagi: [
+                    { nama: "Fragrance-free Cleanser", desc: "Pembersih wajah tanpa pewangi, alkohol, atau SLS untuk mencegah iritasi." },
+                    { nama: "Soothing Toner", desc: "Toner dengan kandungan menenangkan seperti Centella Asiatica, Mugwort, atau Calendula." },
+                    { nama: "Barrier Repair Serum", desc: "Serum yang mengandung Ceramide atau Panthenol untuk memperkuat lapisan kulit." },
+                    { nama: "Basic Moisturizer", desc: "Pelembap dasar yang hypoallergenic dan minim bahan aktif yang keras." },
+                    { nama: "Physical Sunscreen", desc: "Sunscreen dengan kandungan Zinc Oxide / Titanium Dioxide yang lebih aman untuk kulit sensitif." }
+                ],
+                malam: [
+                    { nama: "Fragrance-free Cleansing Balm", desc: "Double cleansing menggunakan balm yang lembut dan hipoalergenik." },
+                    { nama: "Fragrance-free Cleanser", desc: "Sabun muka yang sangat lembut dan tidak berbusa banyak." },
+                    { nama: "Soothing Toner", desc: "Mengompres wajah dengan toner menenangkan bila ada kemerahan." },
+                    { nama: "Ceramide Serum", desc: "Fokus memperbaiki dan menjaga skin barrier." },
+                    { nama: "Soothing/Barrier Cream", desc: "Krim malam yang diformulasikan khusus untuk meredakan kemerahan dan menutrisi kulit sensitif." }
+                ]
+            }
+        };
+
+        // Fungsi untuk membuat elemen HTML list
+        function createListItem(item, index, time) {
+            const id = `${time}-item-${index}`;
+            return `
+                <label class="flex items-start gap-3 p-3 bg-white border border-pinky-100 rounded-xl cursor-pointer hover:bg-pinky-50/50 transition-colors shadow-sm group">
+                    <div class="relative flex items-center justify-center mt-1">
+                        <input type="checkbox" id="${id}" onchange="toggleStrikeThrough('${id}')" class="checkbox-custom absolute opacity-0 w-0 h-0">
+                        <div class="w-5 h-5 border-2 border-pinky-300 rounded bg-white flex items-center justify-center transition-colors group-hover:border-pinky-400">
+                            <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <p id="title-${id}" class="font-semibold text-gray-800 transition-colors">${item.nama}</p>
+                        <p class="text-xs text-gray-500 mt-1 leading-relaxed">${item.desc}</p>
+                    </div>
+                </label>
+            `;
+        }
+
+        // Fungsi untuk meload rutinitas berdasarkan pilihan kulit
+        function loadRoutine() {
+            const skinType = document.getElementById('skin-type').value;
+            const routine = skincareData[skinType];
+
+            const pagiList = document.getElementById('pagi-list');
+            const malamList = document.getElementById('malam-list');
+
+            // Render Pagi
+            pagiList.innerHTML = routine.pagi.map((item, index) => createListItem(item, index, 'pagi')).join('');
+            
+            // Render Malam
+            malamList.innerHTML = routine.malam.map((item, index) => createListItem(item, index, 'malam')).join('');
+        }
+
+        // Fungsi untuk mencoret teks jika checkbox diklik
+        function toggleStrikeThrough(id) {
+            const checkbox = document.getElementById(id);
+            const title = document.getElementById(`title-${id}`);
+            
+            if (checkbox.checked) {
+                title.classList.add('task-checked');
+            } else {
+                title.classList.remove('task-checked');
+            }
+        }
+
+        // Fungsi untuk mereset semua checkbox
+        function resetCheckboxes() {
+            const checkboxes = document.querySelectorAll('.checkbox-custom');
+            checkboxes.forEach(cb => {
+                cb.checked = false;
+                toggleStrikeThrough(cb.id);
+            });
+        }
+
+        // Load awal saat halaman dibuka
+        window.onload = loadRoutine;
+    </script>
+</body>
+</html>
